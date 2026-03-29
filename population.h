@@ -17,6 +17,7 @@ class Population{
         std::mt19937 gen;
         void enforceBoundaries();
         double uniform(double a, double b);
+        bool checkNeighbours();
         void step();
         void save(const std::string &filename);
     private:

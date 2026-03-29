@@ -6,10 +6,9 @@
 class Person{
     public:
         Person(int x, int y, int state);
-        void setState();
+        void setState(int newState);
         int getState();
-        bool checkNeighbours();
-        void move();
+        void move(int newx, int newy);
         int x;
         int y;
     private:
