@@ -32,8 +32,12 @@ Population::Population(int N, int cellNum, double s0, double e0, double boxSize,
 
     for (int i = 0; i < cellNum; i++){
         for (int j = 0; j < cellNum; j++){
-            cells[i][j] = Person(i, j, states[i*cellNum + j]);
+            cells[i][j] = Person(i, j, states[i*cellNum + j],cellNum);
         }
     }
 
+    this -> cells = cells;
+
 }
+
+bool Population::checkNeighbours(Person & person){};
