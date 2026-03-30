@@ -29,8 +29,8 @@ Person::Person(int x, int y, int state, int cellNum){
         };
     };
 
-    neighbours = {neighbours_x, neighbours_y};
-    this -> neighbours = neighbours;
+    this -> neighbours_x = neighbours_x;
+    this -> neighbours_y = neighbours_y;
 };
 
 int Person::getState(){

@@ -40,4 +40,19 @@ Population::Population(int N, int cellNum, double s0, double e0, double boxSize,
 
 }
 
-bool Population::checkNeighbours(Person & person){};
+bool Population::checkNeighbours(Person &person){
+    int count = 0;
+    int length = person.neighbours_x.size();
+    for (int i=0;i<length;i++){
+        Person person2 = cells[person.neighbours_x[i]][person.neighbours_y[i]];
+        if (person2.getState() == 3){
+            count += 1;
+        }
+    };
+    if (count > 0){
+        person.setState(2);
+        return true;
+    } else {
+        return false;
+    }
+};

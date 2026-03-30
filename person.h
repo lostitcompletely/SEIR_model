@@ -11,11 +11,11 @@ class Person{
         void move(int newx, int newy);
         int x;
         int y;
+        std::vector<int> neighbours_x;
+        std::vector<int> neighbours_y;
     private:
         int state;
-        //std::vector<int> neighbours_x;
-        //std::vector<int> neighbours_y;
-        std::vector<std::vector<int>> neighbours;
+        //std::vector<std::vector<int>> neighbours;
 };
 
 #endif
