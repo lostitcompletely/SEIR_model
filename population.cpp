@@ -3,13 +3,15 @@
 #include "population.h"
 #include "person.h"
 
-Population::Population(int N, int cellNum, double s0, double e0, double boxSize, std::vector<int> prob, int seed){
+Population::Population(int N, int cellNum, double s0, double e0, double boxSize, double eprob, double iprob, int seed){
     this -> boxSize = boxSize;
     this ->  dist = std::uniform_real_distribution<double>(0, 1);
     gen = std::mt19937(seed);
     this -> N = N;
     this -> s0 = s0;
     this -> e0 = e0;
+    this -> eprob = eprob;
+    this -> iprob = iprob;
     const int Beta = 1;
     std::vector<std::vector<Person>> cells;
     std::vector<int> states;
@@ -37,6 +39,7 @@ Population::Population(int N, int cellNum, double s0, double e0, double boxSize,
     }
 
     this -> cells = cells;
+    this -> cellNum = cellNum;
 
 }
 
@@ -55,4 +58,49 @@ bool Population::checkNeighbours(Person &person){
     } else {
         return false;
     }
+};
+
+int Population::uniform(int a, int b){
+    return std::uniform_int_distribution<int>(a, b)(gen);
+};
+
+std::vector<int> Population::checkEmpty(Person &person){
+    std::vector<int> empty_pos;
+    for (int i=0; i<person.neighbours_x.size(); i++){
+        Person person2 = cells[person.neighbours_x[i]][person.neighbours_y[i]];
+        if (person2.getState() == 0){
+            empty_pos.push_back(i);
+        }
+    }
+    return empty_pos;
+};
+
+void Population::step(){
+    for (int i=0;i<cellNum;i++){
+        for (int j=0;j<cellNum;j++){
+            Person person = cells[i][j];
+            if (person.getState() == 1){
+                checkNeighbours(person);
+            }
+            if (person.getState() == 2){
+                double rand = dist(gen);
+                int res = (rand < eprob) ? 1 : 0;
+                if (res == 1) {
+                    person.setState(3);
+                }
+            } else if (person.getState() == 3){
+                double rand = dist(gen);
+                int res = (rand < iprob) ? 1 : 0;
+                if (res == 1) {
+                    person.setState(4);
+                }
+            }
+            std::vector<int> emptycells = checkEmpty(person);
+            if (emptycells.size() > 0){
+                int index = uniform(0,emptycells.size()-1);
+                cells[person.neighbours_x[emptycells[index]]][person.neighbours_y[emptycells[index]]] = person;
+                cells[i][j] = Person(i, j, 0, cellNum);
+            };
+        }
+    };
 };
