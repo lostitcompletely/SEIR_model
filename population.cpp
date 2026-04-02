@@ -1,17 +1,15 @@
 #include <iostream>
 #include <vector>
+#include <fstream>
 #include "population.h"
 #include "person.h"
 
-Population::Population(int N, int cellNum, double s0, double e0, double boxSize, double eprob, double iprob, int seed){
-    this -> boxSize = boxSize;
+Population::Population(int N, int cellNum, double s0, double e0, int seed){
     this ->  dist = std::uniform_real_distribution<double>(0, 1);
     gen = std::mt19937(seed);
     this -> N = N;
     this -> s0 = s0;
     this -> e0 = e0;
-    this -> eprob = eprob;
-    this -> iprob = iprob;
     const int Beta = 1;
     std::vector<std::vector<Person>> cells;
     std::vector<int> states;
@@ -75,7 +73,26 @@ std::vector<int> Population::checkEmpty(Person &person){
     return empty_pos;
 };
 
-void Population::step(){
+std::vector<Person> Population::swap(Person &person1, Person &person2){
+    std::vector<Person> res;
+    int x = person1.x;
+    int y = person1.y;
+    person1.x = person2.x;
+    person1.y = person2.y;
+    person2.x = x;
+    person2.y = y;
+    std::vector<int> nx = person1.neighbours_x;
+    std::vector<int> ny = person1.neighbours_y;
+    person1.neighbours_x = person2.neighbours_x;
+    person1.neighbours_y = person2.neighbours_y;
+    person2.neighbours_x = nx;
+    person2.neighbours_y = ny;
+    res.push_back(person1);
+    res.push_back(person2);
+    return res;
+};
+
+void Population::step(double eprob, double iprob){
     for (int i=0;i<cellNum;i++){
         for (int j=0;j<cellNum;j++){
             Person person = cells[i][j];
@@ -98,8 +115,9 @@ void Population::step(){
             std::vector<int> emptycells = checkEmpty(person);
             if (emptycells.size() > 0){
                 int index = uniform(0,emptycells.size()-1);
-                cells[person.neighbours_x[emptycells[index]]][person.neighbours_y[emptycells[index]]] = person;
-                cells[i][j] = Person(i, j, 0, cellNum);
+                std::vector<Person> swapped = swap(person, cells[person.neighbours_x[emptycells[index]]][person.neighbours_y[emptycells[index]]]);
+                cells[person.neighbours_x[emptycells[index]]][person.neighbours_y[emptycells[index]]] = swapped[0];
+                cells[i][j] = swapped[1];
             };
         }
     };

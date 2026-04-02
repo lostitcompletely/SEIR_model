@@ -40,8 +40,3 @@ int Person::getState(){
 void Person::setState(int newState){
     state = newState; 
 };
-
-void Person::move(int newx, int newy){
-    x = newx;
-    y = newy;
-};

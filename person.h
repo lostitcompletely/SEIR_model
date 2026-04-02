@@ -8,7 +8,6 @@ class Person{
         Person(int x, int y, int state, int cellNum);
         void setState(int newState);
         int getState();
-        void move(int newx, int newy);
         int x;
         int y;
         std::vector<int> neighbours_x;
