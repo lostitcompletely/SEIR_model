@@ -20,6 +20,5 @@ class Population{
         std::vector<Person> swap(Person &person1, Person &person2);
         void step(double eprob, double iprob);
         void save(const std::string &filename);
-    private:
         std::vector<std::vector<Person>> cells;
 };

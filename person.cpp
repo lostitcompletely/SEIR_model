@@ -19,7 +19,7 @@ Person::Person(int x, int y, int state, int cellNum){
                     y-1,y+1,y-1,
                     y,y+1};
 
-    for (int i=0;i<8;i++){
+    for (int i=neighbours_x.size()-1; i>=0; i--){
         if (neighbours_x[i] == -1 || neighbours_y[i] == -1){
             neighbours_x.erase(neighbours_x.begin()+i);
             neighbours_y.erase(neighbours_y.begin()+i);

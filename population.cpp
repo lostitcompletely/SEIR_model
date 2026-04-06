@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <fstream>
+#include <algorithm>
 #include "population.h"
 #include "person.h"
 
@@ -11,7 +12,6 @@ Population::Population(int N, int cellNum, double s0, double e0, int seed){
     this -> s0 = s0;
     this -> e0 = e0;
     const int Beta = 1;
-    std::vector<std::vector<Person>> cells;
     std::vector<int> states;
     int susceptible = s0 * N;
     int exposed = e0 * N;
@@ -28,15 +28,16 @@ Population::Population(int N, int cellNum, double s0, double e0, int seed){
         states.push_back(0);
     }
 
-    shuffle(states.begin(), states.end(), gen);
+    std::shuffle(states.begin(), states.end(), gen);
 
+    this -> cells.resize(cellNum, std::vector<Person>());
     for (int i = 0; i < cellNum; i++){
-        for (int j = 0; j < cellNum; j++){
-            cells[i][j] = Person(i, j, states[i*cellNum + j],cellNum);
+        this -> cells[i].resize(cellNum, Person(0, 0, 0, cellNum));
+        for (int j=0; j<cellNum;j++){
+            this -> cells[i][j] = Person(i, j, states[i*cellNum+j],cellNum);
         }
     }
 
-    this -> cells = cells;
     this -> cellNum = cellNum;
 
 }
@@ -113,7 +114,7 @@ void Population::step(double eprob, double iprob){
                 }
             }
             std::vector<int> emptycells = checkEmpty(person);
-            if (emptycells.size() > 0){
+            if (emptycells.size() > 0 && person.getState() != 0){
                 int index = uniform(0,emptycells.size()-1);
                 std::vector<Person> swapped = swap(person, cells[person.neighbours_x[emptycells[index]]][person.neighbours_y[emptycells[index]]]);
                 cells[person.neighbours_x[emptycells[index]]][person.neighbours_y[emptycells[index]]] = swapped[0];
@@ -121,4 +122,15 @@ void Population::step(double eprob, double iprob){
             };
         }
     };
+};
+
+void Population::save(const std::string &filename){
+    std::ofstream file(filename);
+    for (int i=0;i<cellNum;i++){
+        for (int j=0;j<cellNum;j++){
+            file << cells[i][j].getState() << " ";
+        }
+        file << "\n";
+    }
+    file.close();
 };

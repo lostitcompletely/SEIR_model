@@ -2,6 +2,7 @@
 #define PERSON_H
 
 #include <iostream>
+#include <vector>
 
 class Person{
     public:
@@ -12,7 +13,6 @@ class Person{
         int y;
         std::vector<int> neighbours_x;
         std::vector<int> neighbours_y;
-    private:
         int state;
         //std::vector<std::vector<int>> neighbours;
 };
