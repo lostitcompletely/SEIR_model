@@ -15,7 +15,7 @@ class Population{
         std::uniform_real_distribution<double> dist;
         std::mt19937 gen;
         int uniform(int a, int b);
-        bool checkNeighbours(Person &person);
+        int checkNeighbours(Person &person);
         std::vector<int> checkEmpty(Person &person);
         std::vector<Person> swap(Person &person1, Person &person2);
         void step(double eprob, double iprob);

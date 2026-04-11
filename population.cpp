@@ -42,7 +42,7 @@ Population::Population(int N, int cellNum, double s0, double e0, int seed){
 
 }
 
-bool Population::checkNeighbours(Person &person){
+int Population::checkNeighbours(Person &person){
     int count = 0;
     int length = person.neighbours_x.size();
     for (int i=0;i<length;i++){
@@ -52,10 +52,9 @@ bool Population::checkNeighbours(Person &person){
         }
     };
     if (count > 0){
-        person.setState(2);
-        return true;
+        return 2;
     } else {
-        return false;
+        return 1;
     }
 };
 
@@ -97,26 +96,29 @@ void Population::step(double eprob, double iprob){
     for (int i=0;i<cellNum;i++){
         for (int j=0;j<cellNum;j++){
             Person person = cells[i][j];
-            if (person.getState() == 1){
-                checkNeighbours(person);
-            }
-            if (person.getState() == 2){
-                double rand = dist(gen);
-                int res = (rand < eprob) ? 1 : 0;
-                if (res == 1) {
-                    person.setState(3);
+            if (person.getState() != 0) {
+                if (person.getState() == 1){
+                    person.setState(checkNeighbours(person));
                 }
-            } else if (person.getState() == 3){
-                double rand = dist(gen);
-                int res = (rand < iprob) ? 1 : 0;
-                if (res == 1) {
-                    person.setState(4);
+                if (person.getState() == 2){
+                    double rand = dist(gen);
+                    int res = (rand < eprob) ? 1 : 0;
+                    if (res == 1) {
+                        person.setState(3);
+                    }
+                } else if (person.getState() == 3){
+                    double rand = dist(gen);
+                    int res = (rand < iprob) ? 1 : 0;
+                    if (res == 1) {
+                        person.setState(4);
+                    }
                 }
             }
+            cells[i][j] = person;
             std::vector<int> emptycells = checkEmpty(person);
             if (emptycells.size() > 0 && person.getState() != 0){
                 int index = uniform(0,emptycells.size()-1);
-                std::vector<Person> swapped = swap(person, cells[person.neighbours_x[emptycells[index]]][person.neighbours_y[emptycells[index]]]);
+                std::vector<Person> swapped = swap(cells[i][j], cells[person.neighbours_x[emptycells[index]]][person.neighbours_y[emptycells[index]]]);
                 cells[person.neighbours_x[emptycells[index]]][person.neighbours_y[emptycells[index]]] = swapped[0];
                 cells[i][j] = swapped[1];
             };
@@ -128,7 +130,7 @@ void Population::save(const std::string &filename){
     std::ofstream file(filename);
     for (int i=0;i<cellNum;i++){
         for (int j=0;j<cellNum;j++){
-            file << cells[i][j].getState() << " ";
+            file << cells[i][j].x << " " << cells[i][j].y << " " << cells[i][j].getState() << " ";
         }
         file << "\n";
     }
