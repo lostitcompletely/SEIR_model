@@ -4,9 +4,9 @@
 #include "population.h"
 
 int main(){
-    Population population(100,15,0.95,0.5,1234);
-    for (int i = 0; i < 500; i++){
-        population.step(0.75,0.25);
+    Population population(250,100,0.95,0.05,1234);
+    for (int i = 0; i < 1000; i++){
+        population.step(0.1,0.005);
         population.save("confs/conf"+std::to_string(i));
     }
     return 0;
