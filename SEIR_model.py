@@ -4,6 +4,7 @@ from scipy.integrate import solve_ivp
 
 plt.style.use('bmh')
 
+# Function to compute derivatives from SEIR equations
 def SEIR(t,y,R0=10,B=1,sig=1):
     N = 1
     sig = 1
@@ -15,7 +16,10 @@ def SEIR(t,y,R0=10,B=1,sig=1):
     drdt = gam*i
     return dsdt, dedt, didt, drdt
 
+# Set a number of time points for the solution to be evaluated over
 times = np.arange(0,100,0.01)
+
+# Using user input to set parameters default parameters are also defined
 R0 = 10
 B = 1
 sig = 1
@@ -37,7 +41,7 @@ else:
             sig = float(sig_in)
             eq = solve_ivp(SEIR, [0, 100], [0.99, 0.01, 0.0, 0.0], args=(R0, B, sig), t_eval=times)
 
-
+# Plotting results
 plt.plot(eq.t,eq.y[0],label='susceptible')
 plt.plot(eq.t,eq.y[1],label='exposed')
 plt.plot(eq.t,eq.y[2],label='infected')
