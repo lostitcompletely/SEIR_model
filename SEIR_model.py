@@ -7,7 +7,6 @@ plt.style.use('bmh')
 # Function to compute derivatives from SEIR equations
 def SEIR(t,y,R0=10,B=1,sig=1):
     N = 1
-    sig = 1
     gam = B/R0
     s,e,i,r = y[0]/N, y[1]/N, y[2]/N, y[3]/N
     dsdt = -B*i*s
