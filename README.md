@@ -6,12 +6,13 @@ To see the names all branches use:
 git branch -a
 ```
 
-this command without -a will not show the corrupt branch.
+this command without -a will not show the stochastic branch.
 
 When running the above command you may see something like:
 
 ```bash
 * master
+  remotes/origin/HEAD
   remotes/origin/stochastic
   remotes/origin/master
 ```
@@ -19,7 +20,7 @@ When running the above command you may see something like:
 If not, skip to [here](#no-issues)
 
 
-This is not a problem, to access the corrupt branch use:
+This is not a problem, to access the stochastic branch use:
 ```bash
 git checkout -b stochastic origin/stochastic
 ```
@@ -27,22 +28,23 @@ or
 ```bash
 git checkout -c stochastic origin/stochastic
 ```
-(change origin/corrupt if the output from ```git branch -a``` is different)
+(change origin/stochastic if the output from ```git branch -a``` is different)
 
 Now to check it worked, use the first command ```git branch -a``` and you should see something similar to:
 
 ```bash
-* corrupt
+* stochastic
   master
   remotes/origin/stochastic
   remotes/origin/stochastic
 ```
 
-If you like you can leave the repo in this state, but if you want to remove the remote use:
+If you like you can leave the repo in this state, but if you want to remove the remote tracking use:
 
 ```bash
 git branch -dr origin/stochastic
 git branch -dr origin/master
+git branch -dr origin/HEAD
 ```
 
 <a id="no-issues"></a>
@@ -68,7 +70,7 @@ Your branch is based on 'origin/master', but the upstream is gone.
 
 This is harmless but to ensure it doesnt pop up when switching use the command ```git branch --unset-upstream``` once you are in the master branch.
 
-Now the repo should be fully set up if you want to compare changes to the original code on the corrupt branch. If not then, you dont have to do any of this, just stay on the master branch.
+Now the repo should be fully set up if you want to use the stochastic branch for the monte carlo simulation, or the master branch to solve the ODE's.
 
 ## Viewing changes made
 
@@ -85,18 +87,6 @@ To view a specific commit use:
 ```bash
 git show <commit-hash>
 ```
-
-To see the difference in directories of each branch use either:
-
-```bash
-git ls-files
-git ls-tree -r master --name-only
-```
-
-the first command will list the files in the current branch but the second can list files in the other branch.
-
-To quit processes such as vieing specific commits, press q and scroll down to view more commits/changes.
-
 
 # Solving the SEIR Equations (master branch)
 
