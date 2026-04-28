@@ -42,20 +42,20 @@ double getInput(double default_val, std::string question) {
         throw std::runtime_error("Invalid numeric input: \"" + input + "\"");
     }
 
-    // Catches exceptions for numbers that are too larege or small ie 1.5e+500 or 1.5e-500
+    // Catches exceptions for numbers that are too large or small ie 1.5e+500 or 1.5e-500
     catch (const std::out_of_range&) {
         throw std::runtime_error("Number out of range: \"" + input + "\"");
     }
 }
 
 // Checks if user inputs are valid for the defined parameters
-void checks(int timesteps, int N, int cellNum, double s0, double e0, double eprob, double iprob) {
+void checks(int timesteps, int N, int cellNum, double s0, double e0, double re, double eprob, double iprob, double reprob) {
 
     // If statements to check all possible invalid cases
-    if (N <= 0 || cellNum <= 0 || s0 < 0 || e0 < 0 || eprob < 0 || iprob < 0 || s0 + e0 > 1) {
+    if (N <= 0 || cellNum <= 0 || s0 < 0 || e0 < 0 || re < 0 || eprob < 0 || iprob < 0 || reprob < 0 || s0 + e0 > 1) {
         throw std::invalid_argument("Invalid simulation parameters");
     }
-    else if ((cellNum * cellNum) < N || eprob > 1 || iprob > 1 || timesteps <= 0) {
+    else if ((cellNum * cellNum) < N || eprob > 1 || iprob > 1 || re > 1 || reprob > 1 || timesteps <= 0) {
         throw std::invalid_argument("Invalid simulation parameters");
     }
 }
@@ -74,39 +74,46 @@ int main() {
         }
 
         // Default values for simulation
-        double default_vals[7] = {250, 100, 0.95, 0.05, 1000, 0.1, 0.005};
+        // Indices:
+        // [0]=N, [1]=cellNum, [2]=s0, [3]=e0, [4]=re,
+        // [5]=timesteps, [6]=eprob, [7]=iprob, [8]=reprob
+        double default_vals[9] = {250, 100, 0.95, 0.05, 0.05, 1000, 0.1, 0.005, 0.75};
 
         // Corresponding question for user input
-        std::string questions[7] = {
+        std::string questions[9] = {
             "Enter number of particles/agents for simulation (press ENTER for default): ",
             "Enter number of cells/lattice sites (press ENTER for default): ",
             "Enter susceptible proportion (press ENTER for default): ",
             "Enter infected proportion (press ENTER for default): ",
+            "Enter proportion of susceptible that can be re-infected (press ENTER for default): ",
             "Enter number of time-steps (press ENTER for default): ",
             "Enter infection rate (press ENTER for default): ",
-            "Enter recovery rate (press ENTER for default): "
+            "Enter recovery rate (press ENTER for default): ",
+            "Enter re-infection rate (press ENTER for default): "
         };
 
         // Loops through getInput function to ask user for input for each parameter
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < 9; i++) {
             default_vals[i] = getInput(default_vals[i], questions[i]);
         }
 
         // Converting number of agents, number of cells, and number of steps from double to int
         int N = static_cast<int>(default_vals[0]);
         int cellNum = static_cast<int>(default_vals[1]);
-        int timesteps = static_cast<int>(default_vals[4]);
+        int timesteps = static_cast<int>(default_vals[5]); // FIXED INDEX
 
         // Validating simulation parameters
-        checks(timesteps, N, cellNum, default_vals[2], default_vals[3], default_vals[5], default_vals[6]);
+        checks(timesteps, N, cellNum,
+               default_vals[2], default_vals[3], default_vals[4],
+               default_vals[6], default_vals[7], default_vals[8]);
 
         // Creating an instance of the Population class passing in the user inputs
-        Population population(N, cellNum, default_vals[2], default_vals[3], 1234);
+        Population population(N, cellNum, default_vals[2], default_vals[3], default_vals[4], 1234);
 
         // Using user input to loop over step method of population class
         // passing in transition probabilities
         for (int i = 0; i < timesteps; i++) {
-            population.step(i, default_vals[5], default_vals[6]);
+            population.step(i, default_vals[6], default_vals[7], default_vals[8]);
         }
 
     }

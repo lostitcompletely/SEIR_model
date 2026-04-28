@@ -7,7 +7,7 @@
 #include "person.h"
 
 // Completing definition of constructor to initialize attributes and create the initial configuration
-Population::Population(int N, int cellNum, double s0, double e0, int seed){
+Population::Population(int N, int cellNum, double s0, double e0, double re,int seed){
     // Making random number generator for state transitions and movement
     this ->  dist = std::uniform_real_distribution<double>(0, 1);
     gen = std::mt19937(seed);
@@ -16,15 +16,24 @@ Population::Population(int N, int cellNum, double s0, double e0, int seed){
     this -> N = N;
     this -> s0 = s0;
     this -> e0 = e0;
+    this -> re = re;
 
     // Creating initial configuration of agents by randomizing the distribution of states
     std::vector<int> states;
     int susceptible = s0 * N;
     int exposed = e0 * N;
+    
+    // Defining reinfectable agents to be a proportion of the originally susceptible
+    int reinfected = re * susceptible;
 
     // Adding proportions of each state to state vector
-    for (int k = 0; k < susceptible; k++){
+    for (int k = 0; k < susceptible-reinfected; k++){
         states.push_back(1);
+    }
+    
+    // Using a separate state to identify reinfectable agents
+    for (int k = 0; k < reinfected; k++){
+        states.push_back(5);
     }
 
     for (int k = 0; k < exposed; k++){
@@ -34,7 +43,8 @@ Population::Population(int N, int cellNum, double s0, double e0, int seed){
     for (int k = 0; k<(cellNum*cellNum)-N; k++){
         states.push_back(0);
     }
-
+    
+    // Randomizing positions of states
     std::shuffle(states.begin(), states.end(), gen);
 
     // Defining cells attribute as 2D vector of person objects
@@ -43,10 +53,16 @@ Population::Population(int N, int cellNum, double s0, double e0, int seed){
     // Adding person objects to each cell in the grid with their corresponding positions and states
     for (int i = 0; i < cellNum; i++){
         // Defining empty cells to be replaced with actual person objects
-        this -> cells[i].resize(cellNum, Person(0, 0, 0, cellNum));
+        this -> cells[i].resize(cellNum, Person(0, 0, 0, cellNum, false));
         
         for (int j=0; j<cellNum;j++){
-            this -> cells[i][j] = Person(i, j, states[i*cellNum+j],cellNum);
+            // Using state vector to set state of each person object
+            if (states[i*cellNum+j] == 5){
+                // Makes person reinfectable
+                this -> cells[i][j] = Person(i, j, 1, cellNum, true);
+            } else {
+                this -> cells[i][j] = Person(i, j, states[(i*cellNum+j)], cellNum, false);
+            }
         }
     }
 
@@ -127,6 +143,14 @@ std::vector<Person> Population::swap(Person &person1, Person &person2){
     person2.neighbours_x = nx;
     person2.neighbours_y = ny;
 
+    // Storing reinfection status before the swap
+    bool reInfect1 = person1.getReInfection();
+    bool reInfect2 = person2.getReInfection();
+
+    // Setting reinfection status of person 1 to person 2's and vice-versa
+    person1.setReInfection(reInfect2);
+    person2.setReInfection(reInfect1);
+
     // Returning the swapped person objects in a vector
     res.push_back(person1);
     res.push_back(person2);
@@ -134,7 +158,7 @@ std::vector<Person> Population::swap(Person &person1, Person &person2){
 };
 
 // Completing method to update the states and positions of each agent
-void Population::step(int timestep, double eprob, double iprob){
+void Population::step(int timestep, double eprob, double iprob, double reprob){
     // Creating a 2D vector to temporarily store the updated person objects
     // This ensures all state and position updates for each agent happen simultaneously
     std::vector<std::vector<int>> newStates(cellNum, std::vector<int>(cellNum));
@@ -164,7 +188,13 @@ void Population::step(int timestep, double eprob, double iprob){
                 double rand = dist(gen);
                 newStates[i][j] = (rand < iprob) ? 4 : 3;
             }
-
+            
+            // Using transition probability reprob to determine
+            // if the recovered agent will become reinfected
+            else if (s==4 && person.getReInfection()){
+                double rand = dist(gen);
+                newStates[i][j] = (rand < reprob) ? 1 : 4;
+            }
             // Doesn't change state if person is already recovered
             else {
                 newStates[i][j] = s;

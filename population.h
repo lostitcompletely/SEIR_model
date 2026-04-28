@@ -9,11 +9,12 @@ class Population{
     // Definitions of public methods and attributes in the Population class
     public:
         // Defining constructor for Population class
-        Population(int N, int cellNum, double s0, double e0, int seed);
+        Population(int N, int cellNum, double s0, double e0, double re, int seed);
 
         // Defining attributes including transition probabilities and number of agents + cells
         double s0;
         double e0;
+        double re;
         int N;
         int cellNum;
 
@@ -34,7 +35,7 @@ class Population{
         std::vector<Person> swap(Person &person1, Person &person2);
 
         // Defining method to update the the positions and states of each person
-        void step(int timestep, double eprob, double iprob);
+        void step(int timestep, double eprob, double iprob, double reprob);
 
     // Definitions of private methods and attributes in Population class
     private:
