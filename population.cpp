@@ -243,6 +243,7 @@ void Population::step(int timestep, double eprob, double iprob, double reprob){
 // Completing method to save configuration of lattice at each timestep
 void Population::save(const std::string &filename, double eprob, double iprob){
     std::ofstream file(filename);
+    // Adding parameters as commented out lines at the top of outfile
     file << "# N: " << N << "\n";
     file << "# sigma: " << eprob << "\n";
     file << "# gamma: " << iprob << "\n";

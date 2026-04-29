@@ -12,11 +12,18 @@ def getParams(filename):
     '''
     Reads the first 3 lines of the file to obtain parameters of the simulation
     '''
+    # Defines empty dictionary to store parameters in
     params = {}
+    
+    # Opens file as read only and loops through checking for commented out lines
     with open(filename, 'r') as file:
         for line in file:
+            
+            # Finding commented out lines and splitting about ':' to obtain keys and values
             if line.startswith('#'):
                 key, value = line[1:].split(':')
+                
+                # Strips whitespace and adds key and value to dictionary
                 params[key.strip()] = value.strip()
             else:
                 break
@@ -112,9 +119,11 @@ plt.show()
 
 s, e, i, r = [], [], [], []
 
-# Total population
+# Getting parameters of simulation from first outfile to use for plotting
 params = getParams(filenames[0])
 N = int(params['N'])
+
+# sigma and gamma are transition probabilities
 sigma = float(params['sigma'])
 gamma = float(params['gamma'])
 
