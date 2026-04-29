@@ -22,23 +22,52 @@ times = np.arange(0,100,0.01)
 R0 = 10
 B = 1
 sig = 1
-R0_in = input('Enter value of R_0 (press ENTER for default value): ')
+
+# Ensuring user understands that they need to change parameters in order if they want to update multiple
+print('NOTE: to update more parameters, update previous parameter first rather than leaving it empty')
+print('\n')
+
+# Getting value of R0 as it is a measure of gamma
+R0_in = input('Enter value of R_0 (press ENTER for default value of 10): ')
+
 if R0_in == '':
+    # Solves ODE with default values if nothing is passed
     eq = solve_ivp(SEIR, [0, 100], [0.99, 0.01, 0.0, 0.0], t_eval=times)
+    
 else:
+    # Repeats this for B and sigma
     R0 = float(R0_in)
-    B_in = input('Enter value of B (press ENTER for default value): ')
+    B_in = input('Enter value of B (press ENTER for default value of 1): ')
+    
     if B_in == '':
+        # Uses R0 but default B value
         eq = solve_ivp(SEIR, [0, 100], [0.99, 0.01, 0.0, 0.0], args=(R0,), t_eval=times)
+        
     else:
         B = float(B_in)
-        sig_in = input('Enter value of sigma (press ENTER for default value): ')
+        sig_in = input('Enter value of sigma (press ENTER for default value of 1): ')
+        
         if sig_in == '':
             sig = 1
             eq = solve_ivp(SEIR, [0, 100], [0.99, 0.01, 0.0, 0.0], args=(R0, B), t_eval=times)
+            
         else:
             sig = float(sig_in)
-            eq = solve_ivp(SEIR, [0, 100], [0.99, 0.01, 0.0, 0.0], args=(R0, B, sig), t_eval=times)
+            # Allows user to input proportions of each state
+            props = input('Enter initial proportions of susceptible, exposed, infected and recovered (separated by commas, press ENTER for default values): ')
+            
+            if props == '':
+                # Uses default values for proportions if nothing passed
+                eq = solve_ivp(SEIR, [0, 100], [0.99, 0.01, 0.0, 0.0], args=(R0, B, sig), t_eval=times)
+                
+            else:
+                # Checks proportions sum to 1 and uses default values if not
+                s0, e0, i0, r0 = map(float, props.split(','))
+                
+                if s0 + e0 + i0 + r0 != 1:
+                    print('Proportions need to sum to 1, will use default values instead')
+                    s0, e0, i0, r0 = 0.99, 0.01, 0.0, 0.0
+                eq = solve_ivp(SEIR, [0, 100], [s0, e0, i0, r0], args=(R0, B, sig), t_eval=times)
 
 # Plotting results
 plt.plot(eq.t,eq.y[0],label='susceptible')
