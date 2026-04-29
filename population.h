@@ -43,5 +43,5 @@ class Population{
         std::vector<std::vector<Person>> cells;
 
         // Defining method that saves the configuration of agents and their states
-        void save(const std::string &filename);
+        void save(const std::string &filename, double eprob, double iprob);
 };

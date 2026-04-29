@@ -8,6 +8,20 @@ from matplotlib.colors import ListedColormap, BoundaryNorm
 plt.style.use('bmh')
 
 
+def getParams(filename):
+    '''
+    Reads the first 3 lines of the file to obtain parameters of the simulation
+    '''
+    params = {}
+    with open(filename, 'r') as file:
+        for line in file:
+            if line.startswith('#'):
+                key, value = line[1:].split(':')
+                params[key.strip()] = value.strip()
+            else:
+                break
+    return params
+
 # Function that loads the fram info and reshapes it
 def load_frame(filename):
     '''
@@ -15,7 +29,8 @@ def load_frame(filename):
     so that each agent's info is in a row with columns x, y and state
     '''
     
-    data = np.loadtxt(filename, dtype=int)
+    data = np.loadtxt(filename, comments='#', dtype=int)
+    
     data = data.reshape(-1, 3)
     return data
 
@@ -32,7 +47,7 @@ def update(frame_index):
     scatter.set_offsets(data[mask, :2])
     scatter.set_array(data[mask, 2])
 
-    ax.set_title(f'Configuration animation — frame {frame_index + 1}/{len(filenames)}')
+    ax.set_title(f'Animation Frame: {frame_index + 1}/{len(filenames)}')
     return scatter,
 
 # Sort files by frame number if unordered
@@ -97,8 +112,11 @@ plt.show()
 
 s, e, i, r = [], [], [], []
 
-# Total population (adjust if needed)
-N = 250
+# Total population
+params = getParams(filenames[0])
+N = int(params['N'])
+sigma = float(params['sigma'])
+gamma = float(params['gamma'])
 
 # looping through each frame to plot proportion of each state over time
 for f in filenames:
@@ -119,7 +137,7 @@ plt.plot(r, label='Recovered', color='green')
 
 plt.xlabel('Time Steps')
 plt.ylabel('Fraction of Population')
-plt.title('Epidemic Simulation')
+plt.title(f'Epidemic Simulation, $\sigma={sigma}$, $\gamma={gamma}$')
 plt.legend()
 
 plt.show()

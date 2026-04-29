@@ -237,12 +237,15 @@ void Population::step(int timestep, double eprob, double iprob, double reprob){
     }
 
     // Saving current configuration of lattice
-    save("confs/conf"+std::to_string(timestep));
+    save("confs/conf"+std::to_string(timestep), eprob, iprob);
 };
 
 // Completing method to save configuration of lattice at each timestep
-void Population::save(const std::string &filename){
+void Population::save(const std::string &filename, double eprob, double iprob){
     std::ofstream file(filename);
+    file << "# N: " << N << "\n";
+    file << "# sigma: " << eprob << "\n";
+    file << "# gamma: " << iprob << "\n";
     // Adding the position and state of each person object on each line
     for (int i=0;i<cellNum;i++){
         for (int j=0;j<cellNum;j++){

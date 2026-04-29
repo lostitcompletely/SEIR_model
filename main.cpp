@@ -77,14 +77,14 @@ int main() {
         // Indices:
         // [0]=N, [1]=cellNum, [2]=s0, [3]=e0, [4]=re,
         // [5]=timesteps, [6]=eprob, [7]=iprob, [8]=reprob
-        double default_vals[9] = {250, 100, 0.95, 0.05, 0.05, 1000, 0.1, 0.005, 0.75};
+        double default_vals[9] = {250, 100, 0.95, 0.05, 0.0, 1000, 0.1, 0.005, 0.0};
 
         // Corresponding question for user input
         std::string questions[9] = {
             "Enter number of particles/agents for simulation (press ENTER for default): ",
             "Enter number of cells/lattice sites (press ENTER for default): ",
             "Enter susceptible proportion (press ENTER for default): ",
-            "Enter infected proportion (press ENTER for default): ",
+            "Enter exposed proportion (press ENTER for default): ",
             "Enter proportion of susceptible that can be re-infected (press ENTER for default): ",
             "Enter number of time-steps (press ENTER for default): ",
             "Enter infection rate (press ENTER for default): ",
