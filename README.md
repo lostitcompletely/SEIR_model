@@ -1,3 +1,9 @@
+# SEIR Model
+
+This project looks at 2 methods to investigate the transmission of disease through a population. The first is by solving a system of ordinary differential equations (ODEs) in Python using an available method within the SciPy library called solve_ivp. This allowed us to plot the population at various stages of infection.
+
+The second approach was to use a monte carlo simulation, we did this by randomly distributing people or "agents" in a box and using each others neighbours and other probabilities to determine whether agents get infected or not. 
+
 # Setting up Branches in Repo 
 
 To see the names all branches use:
@@ -269,7 +275,7 @@ This function takes in a timestep as the save function is called from within ste
 
 Makes an instance of a Population object then loops over the step function (default is 1000 times). Gets user input as parameters for the simulation and uses default values if nothing is entered.
 
-
+### getInput()
 A function that asks for user input has also been added:
 ```cpp
 double getInput(double default_val, string question)
@@ -284,7 +290,23 @@ if (!std::filesystem::exists(outDir)) {
 }
 ```
 
-If the user decreases the timestep and does the simulation again, then files in the confs directory will cause the simulation to look inaccurate, so we made a function to remove the contents of confs every time the compiled code is run.
+### deleteDirectoryContents()
+
+If the user decreases the timestep and does the simulation again, then files in the confs directory will cause the simulation to look inaccurate, so we made a function to remove the contents of confs every time the compiled code is run:
+
+```cpp
+void deleteDirectoryContents(const std::filesystem::path& dir)
+```
+
+### checks()
+
+a function is made to check if user inputs are valid and throws an error if not:
+
+```cpp
+void checks(int timesteps, int N, int cellNum, double s0, double e0, double re, double eprob, double iprob, double reprob)
+```
+
+where reprob is the probability of an agent becoming susceptible after having recovered.
 
 
 ## Compiling C++ code
@@ -310,14 +332,74 @@ Run the command (or whatever name of the executable compiled):
 
 There should be a user interface as such:
 
+![executable example](images_for_README/compiled_ex.png)
+
 If any invalid values are passed then an error message is thrown:
+
+![error example](images_for_README/error.png)
+
+### User Input Explanation
+Using the image of the UI above:
+
+
+**number of agents**: integer only can be passed in (default value=250)
+
+**number of cells**: integer only, cells*cells must be greater than number of agents (default value=100)
+
+**susceptible proportion**: double only, must be between 0 and 1 (default value=0.95)
+
+**exposed proportion**: double only, must be between 0 and 1, the susceptible + exposed proportion must be 1 (default value=0.05)
+
+**re-infected proportion**: double only, must be between 0 and 1, is a fraction of the susceptible proportion (default value=0)
+
+**number of timesteps**: integer only (default value=1000)
+
+**infection rate**: double only, must be between 0 and 1 (default value=0.1)
+
+**recovery rate**: double only, must be between 0 and 1 (defaul value=0.005)
+
+**re-infection rate**: double only, must be between 0 and 1, this is the rate at which some recovered agents turn susceptible again (default value=0)
 
 ## view.py
 
-Once the executable is run, there should be a confs sub-directory created with frames for each timestep of the animation. This python file plots the animation of the agents moving in the box/lattice as.
+Once the executable is run, there should be a confs sub-directory created with frames for each timestep of the animation. This python file plots the animation of the agents moving in the box/lattice:
 
-Then matplolib is used to draw the box, and reads the data from each outfile at each timestep to make an animation:
+![simulation](images_for_README/sim.png)
+
+### getParams()
+
+This function read the top 3 commented out lines of the files outputted from the simulation to obtain the number of agents and the transition probabilities.
+
+```Python
+def getParams(filename)
+```
+
+### load_frame()
+
+Loads the positions and states of each agent at a timestep, ignoring the commented lines
+
+```Python
+def load_frame(filename)
+```
+
+### update()
+
+Used to create the animation, by using the load_frame function to add the data to each frame.
+
+```Python
+def update(frame_index)
+```
 
 Then the proportion of agents in each state is calculated at each timestep and plotted, you should see it approximate the solutions to the differential equations solved in the master branch:
 
-This code works by reading each outfile from seir.exe, then extracts the positions and states of each particle at each timestep. This is passed to the update function which then turns this into an animation. After this, the states are plotted as a function of time.
+![sim plot](images_for_README/sim_plot.png)
+
+# Limitations
+
+## Solving the SEIR Equations
+
+One drawback of solving the ODE's in Python using solve_ivp is that the variables that affect it such as the relative size of the population and positions of agents are not observable. The constants defined have less physical meaning than in the monte carlo simulation. The code for the user input is also not as robust, and has no checking feature. This was due to having to use the solve_ivp function that had specific requirements to work. The user cannot change the parameters of the equations without redefining other ones first which can be confusing. This approach is also quite limited, as it cannot model what happens when people can be re-infected.
+
+## Monte Carlo Simulation
+
+We can only start with agents being either susceptible or exposed unlike when solving the ODEs, we had more freedom with boundary conditions. It may also not be as accurate as the prior method due to random fluctuations. The executable can also take a while to run especially for larger timesteps. In hindsight it may have been more efficient to only update 1 agent per timestep.
