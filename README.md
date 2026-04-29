@@ -6,6 +6,8 @@ The second approach was to use a monte carlo simulation, we did this by randomly
 
 # Setting up Branches in Repo 
 
+**We have merged the stochastic branch with the master branch**, however the stochastic branch is still available to view.
+
 To see the names all branches use:
 
 ```bash
